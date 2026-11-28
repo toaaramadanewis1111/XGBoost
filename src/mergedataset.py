@@ -1,10 +1,10 @@
 import pandas as pd
-synthetic_data = pd.read_csv("/Users/toaaramadan/Desktop/machine projects/AIDataInbreeding/data/synthetic/G1/synthetic_G1.csv")
+g1_data = pd.read_csv("/Users/toaaramadan/Desktop/machine projects/AIDataInbreeding/data/synthetic/G1/synthetic_G1.csv")
 real_data = pd.read_csv("data/train.csv")
-g1_data = pd.concat(
-    [real_data, synthetic_data],
-    ignore_index=True
-)
-g1_data.to_csv("data/G1_train.csv", index=False)
-print("G1 shape:", g1_data.shape)
-print(g1_data["Class Index"].value_counts().sort_index())
+remaining_real = real_data.groupby("Class Index").sample(n=22500, random_state=42)
+synthetic_add = g1_data.groupby("Class Index").sample(n=7500, random_state=42)
+merged_data= pd.concat([remaining_real,synthetic_add], axis=0)
+merged_data=merged_data.sample(frac=1,random_state=42).reset_index(drop=True)
+print(merged_data.head())
+print(merged_data.shape)
+merged_data.to_csv("data/G1_train_fixed.csv", index=False)
